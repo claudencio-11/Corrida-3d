@@ -86,10 +86,22 @@ jobs:
         run: |
           printf '%s' "${{ secrets.ANDROID_KEYSTORE_B64 }}" | base64 -d > corrida-3d.keystore
 
+      - name: Verificar integridade do keystore decodificado (SHA256)
+        run: |
+          EXPECTED="05ef4726c0b487d3d2f261c2c44a2ac4888b6bbbe6b796e3abb7bbec7d3f3781"
+          ACTUAL=$(sha256sum corrida-3d.keystore | cut -d' ' -f1)
+          if [ "$ACTUAL" != "$EXPECTED" ]; then
+            echo "ERRO: SHA256 do keystore nao confere!"
+            echo "Esperado: $EXPECTED"
+            echo "Obtido: $ACTUAL"
+            exit 1
+          fi
+          echo "SHA256 do keystore confere."
+
       - name: Exportar APK para Android (release, assinado pelo Godot)
         run: |
           GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$PWD/corrida-3d.keystore" \
-          GODOT_ANDROID_KEYSTORE_RELEASE_USER="${{ secrets.ANDROID_KEYSTORE_PASSWORD }}" \
+          GODOT_ANDROID_KEYSTORE_RELEASE_USER="corrida-3d" \
           GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="${{ secrets.ANDROID_KEY_PASSWORD }}" \
           ./Godot_v4.8-stable_linux.x86_64 --headless --export-release "Android" corrida-3d.apk
 
