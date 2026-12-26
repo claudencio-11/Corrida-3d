@@ -1,0 +1,35 @@
+# Ignorados do Godot Engine
+*.godot/
+.import/
+.gradle/
+build/
+export/
+*.csproj
+*.sln
+*.userprefs
+*.pid
+*.debug/
+*.breakpoints
+*.translation
+*.remap
+
+# Chaves de assinatura e segredos — nunca comitar nada disto
+*.keystore
+*.jks
+*.p12
+*.key
+*.env
+local.properties
+
+# iOS (planejado para fases futuras)
+*.xcodeproj/
+*.pbxproj
+
+# Presets de exportação locais do Godot (opcional versionar depois)
+export/*.export_presets
+
+# Builds prontos para publicar (não versionar; gerados no CI e no celular)
+*.apk
+*.aab
+export/**/*.apk
+export/**/*.aab
