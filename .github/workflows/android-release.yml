@@ -33,7 +33,7 @@ jobs:
           # Aceita licenças automaticamente
           yes | "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
           "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" \
-            "platform-tools" "build-tools;34.0.0" "platforms;android-34" "ndk;25.1.8937393"
+            "platform-tools" "build-tools;34.0.0" "build-tools;36.1.0" "platforms;android-34" "ndk;25.1.8937393"
           echo "ANDROID_HOME=$SDK_DIR" >> $GITHUB_ENV
           echo "ANDROID_SDK_ROOT=$SDK_DIR" >> $GITHUB_ENV
           echo "ANDROID_NDK_HOME=$SDK_DIR/ndk/25.1.8937393" >> $GITHUB_ENV
@@ -98,7 +98,7 @@ jobs:
 
       - name: Fazer zipalign e nomear APK com a versão
         run: |
-          ZIPALIGN="$ANDROID_HOME/build-tools/34.0.0/zipalign"
+          ZIPALIGN="$ANDROID_HOME/build-tools/36.1.0/zipalign"
           "$ZIPALIGN" -v 4 corrida-3d.apk corrida-3d-v4.8.apk
 
       - name: Publicar APK assinado no GitHub Releases
