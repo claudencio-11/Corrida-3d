@@ -89,7 +89,7 @@ jobs:
       - name: Exportar APK para Android (release, assinado pelo Godot)
         run: |
           GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$PWD/corrida-3d.keystore" \
-          GODOT_ANDROID_KEYSTORE_RELEASE_USER="corrida-3d" \
+          GODOT_ANDROID_KEYSTORE_RELEASE_USER="${{ secrets.ANDROID_KEYSTORE_PASSWORD }}" \
           GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="${{ secrets.ANDROID_KEY_PASSWORD }}" \
           ./Godot_v4.8-stable_linux.x86_64 --headless --export-release "Android" corrida-3d.apk
 
