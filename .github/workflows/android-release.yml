@@ -13,20 +13,32 @@ jobs:
       - name: Checkout do repositório
         uses: actions/checkout@v4
 
-      - name: Instalar Java 17
+      - name: Instalar Java 17 (necessario pelo sdkmanager do Android)
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
 
-      - name: Configurar Android SDK e NDK
-        id: android
-        uses: actions/setup-android@v4
-        with:
-          api-level: 34
-          target: android
-          ndk: r25b
-          build-tools: 34.0.0
+      - name: Instalar Android SDK command-line tools, platform-tools, build-tools, platform e NDK
+        run: |
+          SDK_DIR="$HOME/android-sdk"
+          mkdir -p "$SDK_DIR/cmdline-tools"
+          cd "$SDK_DIR/cmdline-tools"
+          curl -L -o cmdline-tools.zip \
+            https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+          unzip -o -q cmdline-tools.zip
+          mv cmdline-tools latest
+          export ANDROID_HOME="$SDK_DIR"
+          export ANDROID_SDK_ROOT="$SDK_DIR"
+          # Aceita licenças automaticamente
+          yes | "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
+          "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" \
+            "platform-tools" "build-tools;34.0.0" "platforms;android-34" "ndk;25.1.8937393"
+          echo "ANDROID_HOME=$SDK_DIR" >> $GITHUB_ENV
+          echo "ANDROID_SDK_ROOT=$SDK_DIR" >> $GITHUB_ENV
+          echo "ANDROID_NDK_HOME=$SDK_DIR/ndk/25.1.8937393" >> $GITHUB_ENV
+          echo "ANDROID_NDK_ROOT=$SDK_DIR/ndk/25.1.8937393" >> $GITHUB_ENV
+          echo "NDK_DIR=$SDK_DIR/ndk/25.1.8937393" >> $GITHUB_ENV
 
       - name: Baixar Godot 4.8-stable para Linux x86_64
         run: |
@@ -53,8 +65,8 @@ jobs:
 
       - name: Configurar editor_settings do Godot com caminhos do Android SDK/NDK
         run: |
-          SDK_ROOT="${{ steps.android.outputs.path }}"
-          NDK_DIR="${{ steps.android.outputs.ndk-path }}"
+          SDK_ROOT="${ANDROID_HOME:-$HOME/android-sdk}"
+          NDK_DIR="${ANDROID_NDK_HOME:-$HOME/android-sdk/ndk/25.1.8937393}"
           if [ -z "$NDK_DIR" ] || [ ! -d "$NDK_DIR" ]; then
             NDK_DIR=$(find "$SDK_ROOT/ndk" -maxdepth 1 -type d 2>/dev/null | sort -V | tail -n 1 || true)
           fi
@@ -64,10 +76,6 @@ jobs:
           sdk_path="$SDK_ROOT"
           ndk_path="$NDK_DIR"
           EOF
-          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> $GITHUB_ENV
-          echo "ANDROID_HOME=$SDK_ROOT" >> $GITHUB_ENV
-          echo "ANDROID_NDK_HOME=$NDK_DIR" >> $GITHUB_ENV
-          echo "ANDROID_NDK_ROOT=$NDK_DIR" >> $GITHUB_ENV
 
       - name: Exportar APK para Android (release, com fallback debug)
         id: export
@@ -90,7 +98,7 @@ jobs:
 
       - name: Fazer zipalign e nomear APK com a versão
         run: |
-          ZIPALIGN="${{ steps.android.outputs.build-tools-path }}/zipalign"
+          ZIPALIGN="$ANDROID_HOME/build-tools/34.0.0/zipalign"
           "$ZIPALIGN" -v 4 corrida-3d.apk corrida-3d-v4.8.apk
 
       - name: Publicar APK assinado no GitHub Releases
