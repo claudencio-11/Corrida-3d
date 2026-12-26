@@ -9,6 +9,8 @@ jobs:
   build:
     name: Build e assinar APK (Android)
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout do repositório
         uses: actions/checkout@v4
