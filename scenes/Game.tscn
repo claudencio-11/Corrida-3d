@@ -6,7 +6,7 @@
 size = Vector3(1, 1, 1)
 
 [sub_resource type="PlaneMesh" id=2]
-size = Vector2(30, 30)
+size = Vector2(200, 200)
 
 [sub_resource type="SpatialMaterial" id=3]
 albedo_color = Color(0.2, 0.8, 1.0, 1.0)
