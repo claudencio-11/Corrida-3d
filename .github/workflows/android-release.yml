@@ -63,43 +63,39 @@ jobs:
           fi
           rm -rf "$TMPDIR" /tmp/export_templates.tpz
 
-      - name: Configurar editor_settings do Godot com caminhos do Android SDK/NDK
+      - name: Configurar editor_settings do Godot com caminhos do Android SDK/NDK/Java
         run: |
           SDK_ROOT="${ANDROID_HOME:-$HOME/android-sdk}"
+          JAVA_HOME_DIR="${JAVA_HOME:-/opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64}"
           NDK_DIR="${ANDROID_NDK_HOME:-$HOME/android-sdk/ndk/25.1.8937393}"
           if [ -z "$NDK_DIR" ] || [ ! -d "$NDK_DIR" ]; then
             NDK_DIR=$(find "$SDK_ROOT/ndk" -maxdepth 1 -type d 2>/dev/null | sort -V | tail -n 1 || true)
           fi
-          mkdir -p ~/.local/share/godot
-          cat > ~/.local/share/godot/editor_settings-4.8.cfg <<EOF
-          [android]
-          sdk_path="$SDK_ROOT"
-          ndk_path="$NDK_DIR"
-          EOF
+          mkdir -p ~/.config/godot
+          cat > ~/.config/godot/editor_settings-4.8.tres <<EOF
+          [gd_resource type="EditorSettings" format=3]
 
-      - name: Exportar APK para Android (release, com fallback debug)
-        id: export
-        run: |
-          ./Godot_v4.8-stable_linux.x86_64 --headless --export-release "Android" corrida-3d.apk \
-          || ./Godot_v4.8-stable_linux.x86_64 --headless --export-debug "Android" corrida-3d.apk
-          echo "apk_path=$(realpath corrida-3d.apk)" >> $GITHUB_OUTPUT
+          [resource]
+
+          export/android/android_sdk_path="$SDK_ROOT"
+          export/android/android_ndk_path="$NDK_DIR"
+          export/android/java_sdk_path="$JAVA_HOME_DIR"
+          EOF
 
       - name: Decodificar keystore do segredo ANDROID_KEYSTORE_B64
         run: |
           printf '%s' "${{ secrets.ANDROID_KEYSTORE_B64 }}" | base64 -d > corrida-3d.keystore
 
-      - name: Assinar APK com jarsigner
+      - name: Exportar APK para Android (release, assinado pelo Godot)
         run: |
-          jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA-256 \
-            -keystore corrida-3d.keystore \
-            -storepass "${{ secrets.ANDROID_KEYSTORE_PASSWORD }}" \
-            -keypass "${{ secrets.ANDROID_KEY_PASSWORD }}" \
-            corrida-3d.apk corrida-3d
+          GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$PWD/corrida-3d.keystore" \
+          GODOT_ANDROID_KEYSTORE_RELEASE_USER="corrida-3d" \
+          GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="${{ secrets.ANDROID_KEY_PASSWORD }}" \
+          ./Godot_v4.8-stable_linux.x86_64 --headless --export-release "Android" corrida-3d.apk
 
-      - name: Fazer zipalign e nomear APK com a versão
+      - name: Nomear APK com a versao
         run: |
-          ZIPALIGN="$ANDROID_HOME/build-tools/36.1.0/zipalign"
-          "$ZIPALIGN" -v 4 corrida-3d.apk corrida-3d-v4.8.apk
+          mv corrida-3d.apk corrida-3d-v4.8.apk
 
       - name: Publicar APK assinado no GitHub Releases
         env:

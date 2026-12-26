@@ -4,4 +4,7 @@ run/main_scene="res://scenes/Main.tscn"
 
 rendering/renderer/rendering_method="compatibility"
 
+[rendering]
+textures/vram_compression/import_etc2_astc=true
+
 engine_version="4.8"
