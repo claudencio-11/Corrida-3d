@@ -12,6 +12,7 @@ export/
 *.breakpoints
 *.translation
 *.remap
+*.uid
 
 # Chaves de assinatura e segredos — nunca comitar nada disto
 *.keystore
