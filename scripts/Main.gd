@@ -6,8 +6,8 @@ extends Node
 @export var debug_habilitado: bool = true
 
 @onready var game: Node
-@onready var cubo: MeshInstance3D
-@onready var camera: Camera3D
+var cubo: MeshInstance3D
+var camera: Camera3D
 
 var debug_visivel: bool = false
 var debug_panel: CanvasLayer
@@ -18,19 +18,27 @@ var frames: int = 0
 var fps: int = 0
 
 func _ready() -> void:
+	# 1) Cria o painel de debug PRIMEIRO, separado do jogo,
+	#    para aparecer mesmo se o jogo falhar ao carregar.
+	if debug_habilitado:
+		criar_painel_debug()
+
+	# 2) Carrega a cena do jogo.
 	var game_inst = load("res://scenes/Game.tscn").instantiate()
 	add_child(game_inst)
 
 	game = game_inst
-	cubo = game.get_node("Cubo")
-	camera = game.get_node("Camera")
 
-	# Versao lida de application/config/version no project.godot
+	# 3) Busca cubo e camera de forma defensiva (nao trava se faltar).
+	if game:
+		cubo = game.get_node("Cubo")
+		camera = game.get_node("Camera")
+
+	# 4) Mostra o numero da versao na tela do jogo (lido do project.godot)
 	var versao = str(ProjectSettings.get_setting("application/config/version"))
 	if versao == "null" or versao == "":
 		versao = "1.0"
 
-	# Label da versao na tela (sempre visível)
 	var ui = CanvasLayer.new()
 	var label = Label.new()
 	label.text = "Corrida 3D v" + versao
@@ -40,19 +48,16 @@ func _ready() -> void:
 	ui.add_child(label)
 	add_child(ui)
 
-	if debug_habilitado:
-		criar_painel_debug()
-
 func criar_painel_debug() -> void:
 	debug_panel = CanvasLayer.new()
 	debug_panel.layer = 100
 	debug_panel.visible = false
 
 	var container = MarginContainer.new()
-	container.margin_left = 20
-	container.margin_top = 20
-	container.margin_right = 20
-	container.margin_bottom = 20
+	container.add_theme_constant_override("margin_left", 20)
+	container.add_theme_constant_override("margin_top", 20)
+	container.add_theme_constant_override("margin_right", 20)
+	container.add_theme_constant_override("margin_bottom", 20)
 
 	var vbox = VBoxContainer.new()
 	vbox.add_theme_constant_override("separation", 10)
@@ -81,7 +86,6 @@ func criar_painel_debug() -> void:
 
 	var lbl_erros = Label.new()
 	lbl_erros.name = "debug_erros"
-	lbl_erros.autowrap = true
 	lbl_erros.size = Vector2(450, 120)
 	vbox.add_child(lbl_erros)
 
@@ -111,8 +115,12 @@ func _atualizar_debug() -> void:
 	if versao == "null" or versao == "":
 		versao = "1.0"
 
-	var cubo_pos = "Cubo: (" + str(_arredondar(cubo.global_position.x)) + ", " + str(_arredondar(cubo.global_position.y)) + ", " + str(_arredondar(cubo.global_position.z)) + ")"
-	var cam_pos = "Camera: (" + str(_arredondar(camera.global_position.x)) + ", " + str(_arredondar(camera.global_position.y)) + ", " + str(_arredondar(camera.global_position.z)) + ")"
+	var cubo_pos = "Cubo: sem dados"
+	var cam_pos = "Camera: sem dados"
+	if cubo:
+		cubo_pos = "Cubo: (" + str(_arredondar(cubo.global_position.x)) + ", " + str(_arredondar(cubo.global_position.y)) + ", " + str(_arredondar(cubo.global_position.z)) + ")"
+	if camera:
+		cam_pos = "Camera: (" + str(_arredondar(camera.global_position.x)) + ", " + str(_arredondar(camera.global_position.y)) + ", " + str(_arredondar(camera.global_position.z)) + ")"
 
 	var lbl_versao = debug_panel.get_node("MarginContainer/VBoxContainer/debug_versao")
 	var lbl_fps = debug_panel.get_node("MarginContainer/VBoxContainer/debug_fps")
@@ -124,12 +132,12 @@ func _atualizar_debug() -> void:
 	lbl_fps.text = "FPS: " + str(fps)
 	lbl_cubo.text = cubo_pos
 	lbl_cam.text = cam_pos
-	lbl_erros.text = "Erros: " + (erros.join(", ") if erros.size() > 0 else "nenhum")
+	lbl_erros.text = "Erros: " + (", ".join(erros) if erros.size() > 0 else "nenhum")
 
 func _arredondar(val: float) -> float:
-	return Math.round(val * 100) / 100
+	return round(val * 100) / 100
 
 func adicionar_erro(mensagem: String) -> void:
-	erros.append_back(mensagem)
+	erros.append(mensagem)
 	if erros.size() > 10:
 		erros.pop_front()

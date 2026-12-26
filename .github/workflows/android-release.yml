@@ -84,6 +84,15 @@ jobs:
           export/android/java_sdk_path="$JAVA_HOME_DIR"
           EOF
 
+      - name: Verificar erros de script e carregamento (headless)
+        run: |
+          ./Godot_v4.8-stable_linux.x86_64 --headless --path . --quit-after 30 --audio-driver Dummy 2>&1 | tee /tmp/godot_check.log
+          if grep -qiE "SCRIPT ERROR|Parse Error" /tmp/godot_check.log; then
+            echo "ERRO: SCRIPT ERROR ou Parse Error detectado no log do Godot."
+            exit 1
+          fi
+          echo "Nenhum erro de script detectado."
+
       - name: Decodificar keystore do segredo ANDROID_KEYSTORE_B64
         run: |
           printf '%s' "${{ secrets.ANDROID_KEYSTORE_B64 }}" | base64 -d > corrida-3d.keystore
