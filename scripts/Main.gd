@@ -55,7 +55,7 @@ func criar_painel_debug() -> void:
 
 	var container = MarginContainer.new()
 	container.add_theme_constant_override("margin_left", 20)
-	container.add_theme_constant_override("margin_top", 20)
+	container.add_theme_constant_override("margin_top", 70)  # abaixo do texto da versão (y=20, altura 40)
 	container.add_theme_constant_override("margin_right", 20)
 	container.add_theme_constant_override("margin_bottom", 20)
 

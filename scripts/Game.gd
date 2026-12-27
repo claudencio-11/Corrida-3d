@@ -7,9 +7,48 @@ var flash_layer
 var flash_rect
 
 func _ready():
-	# Pista: piso verde, superfície cinza-escura e faixas brancas tracejadas.
-	var track = load("res://scenes/level/track.tscn").instantiate()
-	add_child(track)
+	# Chão e pista criados uma vez só aqui (sem duplicar track.tscn).
+	# Chão verde (grande, deitado no chão Y=0).
+	var ground = MeshInstance3D.new()
+	ground.name = "Ground"
+	var ground_mesh = BoxMesh.new()
+	ground_mesh.size = Vector3(100.0, 0.2, 900.0)
+	var ground_mat = StandardMaterial3D.new()
+	ground_mat.albedo_color = Color(0.18, 0.62, 0.18, 1.0)
+	ground_mat.roughness = 1.0
+	ground_mesh.surface_set_material(0, ground_mat)
+	ground.set_mesh(ground_mesh)
+	ground.position = Vector3(0.0, 0.1, 450.0)
+	add_child(ground)
+
+	# Superfície da pista (cinza-escura), mais estreita, sobre o chão.
+	var track_surf = MeshInstance3D.new()
+	track_surf.name = "TrackSurface"
+	var surf_mesh = BoxMesh.new()
+	surf_mesh.size = Vector3(12.0, 0.2, 800.0)
+	var surf_mat = StandardMaterial3D.new()
+	surf_mat.albedo_color = Color(0.26, 0.26, 0.30, 1.0)
+	surf_mat.roughness = 1.0
+	surf_mesh.surface_set_material(0, surf_mat)
+	track_surf.set_mesh(surf_mesh)
+	track_surf.position = Vector3(0.0, 0.2, 400.0)
+	add_child(track_surf)
+
+	# Faixas brancas tracejadas ao longo do eixo Z (direção do cubo).
+	var stripe_z = 50.0
+	while stripe_z < 750.0:
+		var stripe = MeshInstance3D.new()
+		stripe.name = "Stripe"
+		var stripe_mesh = BoxMesh.new()
+		stripe_mesh.size = Vector3(2.0, 0.2, 8.0)
+		var stripe_mat = StandardMaterial3D.new()
+		stripe_mat.albedo_color = Color(0.92, 0.92, 0.92, 1.0)
+		stripe_mat.roughness = 1.0
+		stripe_mesh.surface_set_material(0, stripe_mat)
+		stripe.set_mesh(stripe_mesh)
+		stripe.position = Vector3(0.0, 0.3, stripe_z)
+		add_child(stripe)
+		stripe_z += 45.0
 
 	# Cubo do jogador (azul claro), com controle de direção.
 	cube = MeshInstance3D.new()
