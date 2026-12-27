@@ -1,7 +1,7 @@
 [application]
 config/name="Corrida 3D"
 config/icon="res://icon.png"
-config/version="1.0"
+config/version="2.0"
 run/main_scene="res://scenes/Main.tscn"
 
 rendering/renderer/rendering_method="compatibility"

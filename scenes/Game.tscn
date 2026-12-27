@@ -1,51 +1,6 @@
-[gd_scene load_steps=5 format=3 uid="d5b9e3c2-4f6a-4b8c-9d1e-2f3a4b5c6d7e"]
+[gd_scene load_steps=1 format=3]
 
-[ext_resource type="Script" id=1 path="res://scripts/CarController.gd"]
-
-[sub_resource type="BoxMesh" id=1]
-size = Vector3(1, 1, 1)
-
-[sub_resource type="PlaneMesh" id=2]
-size = Vector2(200, 200)
-
-[sub_resource type="SpatialMaterial" id=3]
-albedo_color = Color(0.2, 0.8, 1.0, 1.0)
-metallic = 0.6
-roughness = 0.3
-
-[sub_resource type="SpatialMaterial" id=4]
-albedo_color = Color(0.18, 0.18, 0.22, 1.0)
-roughness = 0.9
-
-[sub_resource type="SpatialMaterial" id=5]
-albedo_color = Color(1.0, 1.0, 1.0, 1.0)
-roughness = 0.7
+[ext_resource type="Script" path="res://scripts/Game.gd" id="1"]
 
 [node name="Game" type="Node3D"]
-
-[node name="Cubo" type="MeshInstance3D" parent="."]
-mesh = SubResource(1)
-material_override = SubResource(3)
-position = Vector3(0, 0.5, 0)
-rotation = Vector3(0, 0, 0)
-script = ExtResource(1)
-
-[node name="Pista" type="MeshInstance3D" parent="."]
-mesh = SubResource(2)
-material_override = SubResource(4)
-rotation = Vector3(-1.57079632679, 0, 0)
-
-[node name="LinhaCentro" type="MeshInstance3D" parent="."]
-mesh = SubResource(2)
-material_override = SubResource(5)
-rotation = Vector3(-1.57079632679, 0, 0)
-scale = Vector3(0.3, 1, 30)
-position = Vector3(0, 0.02, 0)
-
-[node name="Camera" type="Camera3D" parent="."]
-position = Vector3(0, 6, -10)
-rotation = Vector3(0.45, 0, 0)
-fov = 65
-
-[node name="LuzDirecional" type="DirectionalLight3D" parent="."]
-rotation = Vector3(0.6, -0.4, 0)
+script = ExtResource("1")

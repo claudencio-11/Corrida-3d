@@ -1,27 +1,22 @@
-extends MeshInstance3D
+extends Node3D
 
-# Fase 1: movimento minimo - o cubo avança automaticamente na pista.
-# Fase 2 adiciona aceleracao opcional, freio, direcao e colisoes.
+signal reset_requested
 
-@export var velocidade: float = 8.0
-@export var comprimento_pista: float = 200.0
-@export var camera_offset: Vector3 = Vector3(0, 6, -10)
+@export var speed = 20.0
+@export var steer_speed = 8.0
+@export var lane_limit = 4.6
+@export var track_length = 400.0
+@export var reset_margin = 35.0
 
-var camera: Camera3D
+func _ready():
+	position = Vector3(0.0, 0.55, 0.0)
 
-func _ready() -> void:
-	# Busca a camera como irmao (filha do mesmo pai Game)
-	camera = get_node("../Camera")
-
-func _process(delta: float) -> void:
-	# Move o cubo para frente na pista (eixo Z negativo)
-	translate(Vector3(0, 0, -velocidade * delta))
-
-	# Quando atinge o fim da pista, volta ao inicio
-	if position.z < -comprimento_pista:
+func _process(delta):
+	var input_dir = 0.0
+	input_dir += int(Input.is_action_pressed("ui_right")) - int(Input.is_action_pressed("ui_left"))
+	input_dir += int(Input.is_key_pressed(KEY_D)) - int(Input.is_key_pressed(KEY_A))
+	position.x = clamp(position.x + input_dir * steer_speed * delta, -lane_limit, lane_limit)
+	position.z += speed * delta
+	if position.z >= track_length - reset_margin:
 		position.z = 0.0
-
-	# A camera segue o cubo com offset fixo
-	if camera:
-		camera.global_position = global_position + camera_offset
-		camera.look_at(global_position)
+		reset_requested.emit()
