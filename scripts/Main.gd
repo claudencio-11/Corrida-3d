@@ -141,3 +141,4 @@ func adicionar_erro(mensagem: String) -> void:
 	erros.append(mensagem)
 	if erros.size() > 10:
 		erros.pop_front()
+
