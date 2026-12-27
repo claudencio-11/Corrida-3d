@@ -23,47 +23,47 @@ size = [1.0, 6.0]
 
 [node name="Track" type="Node3D"]
 
-[node name="Floor" type="MeshInstance3D" parent="Track"]
+[node name="Floor" type="MeshInstance3D" parent="."]
 position = [0.0, 0.0, 210.0]
 mesh = SubResource("4")
 material_override = SubResource("1")
 
-[node name="TrackSurface" type="MeshInstance3D" parent="Track"]
+[node name="TrackSurface" type="MeshInstance3D" parent="."]
 position = [0.0, 0.05, 200.0]
 mesh = SubResource("5")
 material_override = SubResource("2")
 
-[node name="Stripe1" type="MeshInstance3D" parent="Track"]
+[node name="Stripe1" type="MeshInstance3D" parent="."]
 position = [0.0, 0.075, 50.0]
 mesh = SubResource("6")
 material_override = SubResource("3")
 
-[node name="Stripe2" type="MeshInstance3D" parent="Track"]
+[node name="Stripe2" type="MeshInstance3D" parent="."]
 position = [0.0, 0.075, 100.0]
 mesh = SubResource("6")
 material_override = SubResource("3")
 
-[node name="Stripe3" type="MeshInstance3D" parent="Track"]
+[node name="Stripe3" type="MeshInstance3D" parent="."]
 position = [0.0, 0.075, 150.0]
 mesh = SubResource("6")
 material_override = SubResource("3")
 
-[node name="Stripe4" type="MeshInstance3D" parent="Track"]
+[node name="Stripe4" type="MeshInstance3D" parent="."]
 position = [0.0, 0.075, 200.0]
 mesh = SubResource("6")
 material_override = SubResource("3")
 
-[node name="Stripe5" type="MeshInstance3D" parent="Track"]
+[node name="Stripe5" type="MeshInstance3D" parent="."]
 position = [0.0, 0.075, 250.0]
 mesh = SubResource("6")
 material_override = SubResource("3")
 
-[node name="Stripe6" type="MeshInstance3D" parent="Track"]
+[node name="Stripe6" type="MeshInstance3D" parent="."]
 position = [0.0, 0.075, 300.0]
 mesh = SubResource("6")
 material_override = SubResource("3")
 
-[node name="Stripe7" type="MeshInstance3D" parent="Track"]
+[node name="Stripe7" type="MeshInstance3D" parent="."]
 position = [0.0, 0.075, 350.0]
 mesh = SubResource("6")
 material_override = SubResource("3")

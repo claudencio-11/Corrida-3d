@@ -13,13 +13,13 @@ func _ready():
 
 	# Cubo do jogador (azul claro), com controle de direção.
 	cube = MeshInstance3D.new()
-	cube.name = "Cube"
+	cube.name = "Cubo"
 	var box = BoxMesh.new()
 	box.size = Vector3(1.0, 1.0, 1.0)
 	var mat = StandardMaterial3D.new()
 	mat.albedo_color = Color(0.55, 0.80, 1.00, 1.0)
 	mat.roughness = 0.9
-	box.set_surface_material(0, mat)
+	box.surface_set_material(0, mat)
 	cube.set_mesh(box)
 	cube.set_script(load("res://scripts/CarController.gd"))
 	add_child(cube)
@@ -39,15 +39,14 @@ func _ready():
 	light.rotate_y(deg_to_rad(-30.0))
 	add_child(light)
 
-	# Ambiente com céu (WorldEnvironment + Environment + ProceduralSky).
+	# Ambiente com céu (WorldEnvironment + Environment + ProceduralSkyMaterial).
 	var env = WorldEnvironment.new()
 	env.name = "Environment"
 	var environment = Environment.new()
-	environment.background_mode = 2  # BACKGROUND_SKY
-	var sky = ProceduralSky.new()
-	sky.sky_top_color = Color(0.30, 0.50, 0.80, 1.0)
-	sky.sky_bottom_color = Color(0.75, 0.88, 1.00, 1.0)
-	sky.sun_color = Color(1.00, 0.96, 0.85, 1.0)
+	environment.background_mode = Environment.BG_SKY
+	var sky = Sky.new()
+	sky.sky_material = ProceduralSkyMaterial.new()
+	sky.sky_material.sky_top_color = Color(0.30, 0.50, 0.80, 1.0)
 	environment.sky = sky
 	env.environment = environment
 	add_child(env)
@@ -58,7 +57,7 @@ func _ready():
 	flash_layer.layer = 200
 	flash_rect = ColorRect.new()
 	flash_rect.name = "FlashRect"
-	flash_rect.anchors_preset = 8
+	flash_rect.anchors_preset = Control.PRESET_FULL_RECT
 	flash_rect.size = Vector2(300.0, 220.0)
 	flash_rect.color = Color(0.0, 0.0, 0.0, 0.0)
 	flash_rect.modulate = Color(0.0, 0.0, 0.0, 0.0)

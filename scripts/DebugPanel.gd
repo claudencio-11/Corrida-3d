@@ -2,7 +2,7 @@ extends Panel
 
 @onready var btn: Button = get_node("BtnDebug")
 @onready var label: Label = get_node("LblDebug")
-@onready var cube: Node3D = get_node("../../Cube")
+@onready var cube: Node3D = get_node("../../Cubo")
 
 var active = false
 
